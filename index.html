@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nepali Imposter | Word Party Game</title>
-  <meta name="description" content="Play Imposter, a pass-and-play word game with Nepali categories, custom word packs, and secret roles." />
+  <title>Nepali Imposter Game | Play with Friends on One Phone</title>
+  <meta name="description" content="Play the Nepali Imposter Game on one phone with 3 or more players. Give clues about Nepali food, places and festivals, then vote to catch the imposter." />
   <link rel="canonical" href="https://anishkn.com.np/imposter/" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Nepali Imposter | Word Party Game" />
-  <meta property="og:description" content="A pass-and-play word game with Nepali categories, custom word packs, and secret roles." />
+  <meta property="og:title" content="Nepali Imposter Game | Play with Friends on One Phone" />
+  <meta property="og:description" content="Pass one phone, give clues and catch the imposter. Pick from 200 words about Nepal or add your own pack." />
   <meta property="og:url" content="https://anishkn.com.np/imposter/" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Nepali Imposter | Word Party Game" />
-  <meta name="twitter:description" content="A pass-and-play word game with Nepali categories, custom word packs, and secret roles." />
+  <meta name="twitter:title" content="Nepali Imposter Game | Play with Friends on One Phone" />
+  <meta name="twitter:description" content="Pass one phone, give clues and catch the imposter. Pick from 200 words about Nepal or add your own pack." />
 
   <style>
     @font-face {
@@ -61,7 +62,7 @@
       --md-sys-color-success: #b4dfb6;
       --md-sys-color-success-container: #2f5035;
 
-      --md-sys-color-outline: #938f99;
+      --md-sys-color-outline: #aaa5b1;
       --md-sys-color-outline-variant: #49454f;
       --md-sys-color-on-surface: #e6e0e9;
       --md-sys-color-on-surface-variant: #cac4d0;
@@ -110,10 +111,31 @@
     .icons-loaded .material-symbols-outlined { display: inline-block; }
     .icons-loaded .icon-fallback { display: none; }
     .icon-fallback { font-size: 0.8rem; font-weight: 700; }
-    button, select, a[href] { cursor: pointer; }
+    button, select, a[href], summary { cursor: pointer; }
+    button:disabled { cursor: not-allowed; border: 1px dashed currentColor; }
+    :is(button:enabled, select, a, summary):hover { box-shadow: inset 0 0 0 1px currentColor; }
+    :is(button:enabled, select, a, summary):active { box-shadow: inset 0 0 0 2px currentColor; }
+    input { user-select: text; -webkit-user-select: text; }
+    input::placeholder { color: var(--md-sys-color-outline); opacity: 1; }
+    .setup-copy { font-size: .9rem; line-height: 1.45; color: var(--md-sys-color-on-surface-variant); }
+    .setup-copy ol { padding: 0 0 16px 20px; }
+    summary, #custom-open {
+      background: none; border: none; color: var(--md-sys-color-primary);
+      font-size: .9rem; font-weight: 500; min-height: 44px; padding: 12px 0;
+    }
+    select, .m3-field-group input { width: 100%; }
+    .m3-chip, .category-badge { max-width: 100%; }
+    .order-row, #player-identities-list > div { gap: 10px; }
+    .order-row span:last-child, #player-identities-list span { flex: none; }
+    .m3-score-pill { white-space: nowrap; }
+    .m3-top-bar { gap: 8px; flex-wrap: wrap; }
+    .m3-top-bar > div:last-child { margin-left: auto; }
+    .slider-thumb:focus-visible { outline-offset: -5px; outline-color: var(--md-sys-color-on-primary); }
+    #guess-error { color: var(--md-sys-color-error); }
     :focus-visible { outline: 3px solid var(--md-sys-color-primary); outline-offset: 3px; }
 
     .m3-app-shell {
+      overflow-wrap: anywhere;
       width: 100%;
       max-width: 440px;
       background: var(--md-sys-color-surface-container);
@@ -134,6 +156,8 @@
     }
 
     .portfolio-credit a {
+      display: inline-block;
+      padding-block: 13px;
       color: inherit;
       text-underline-offset: 3px;
     }
@@ -189,6 +213,9 @@
 
     .screen.active {
       display: block;
+    }
+
+    .screen.active:not(#screen-setup) {
       animation: m3Fade 0.25s cubic-bezier(0, 0, 0.2, 1);
     }
 
@@ -239,7 +266,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      max-height: 120px;
+      max-height: 144px;
       overflow-y: auto;
       background: var(--md-sys-color-surface-container-lowest);
       padding: 10px;
@@ -252,7 +279,7 @@
       background: var(--md-sys-color-surface-container-high);
       border: 1px solid var(--md-sys-color-outline-variant);
       color: var(--md-sys-color-on-surface);
-      padding: 6px 10px;
+      padding: 2px 4px 2px 10px;
       border-radius: 8px;
       display: inline-flex;
       align-items: center;
@@ -279,7 +306,7 @@
     /* Buttons */
     .m3-btn {
       width: 100%;
-      height: 48px;
+      min-height: 48px;
       border-radius: 9999px;
       border: none;
       font-size: 0.95rem;
@@ -382,7 +409,7 @@
     /* Slide to Claim Widget */
     .m3-slider-track {
       width: 100%;
-      height: 58px;
+      min-height: 58px;
       background: var(--md-sys-color-surface-container-highest);
       border-radius: 9999px;
       position: relative;
@@ -401,7 +428,7 @@
       font-weight: 600;
       color: var(--md-sys-color-on-surface-variant);
       pointer-events: none;
-      padding-left: 20px;
+      padding: 10px 12px 10px 60px;
       letter-spacing: 0.3px;
     }
 
@@ -436,7 +463,6 @@
       border: 2px dashed var(--md-sys-color-outline-variant);
       position: relative;
       touch-action: none;
-      transition: border 0.2s, background 0.2s;
       width: 100%;
       color: inherit;
       font-size: inherit;
@@ -619,12 +645,15 @@
 
     .vote-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
       margin: 16px 0;
     }
 
     .vote-item {
+      color: var(--md-sys-color-on-surface);
+      min-height: 44px;
+      font-size: 1rem;
       background: var(--md-sys-color-surface-container-high);
       border: 1px solid var(--md-sys-color-outline-variant);
       border-radius: 12px;
@@ -640,23 +669,15 @@
     }
 
     /* Modal */
-    .m3-modal {
-      display: none;
-      position: fixed;
-      inset: 0;
+    .m3-dialog::backdrop {
       background: rgba(0, 0, 0, 0.7);
       backdrop-filter: blur(4px);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .m3-modal.active {
-      display: flex;
     }
 
     .m3-dialog {
+      margin: auto;
+      color: inherit;
+      border: none;
       background: var(--md-sys-color-surface-container-high);
       width: 100%;
       max-width: 380px;
@@ -671,18 +692,12 @@
         font-size: 1rem;
       }
 
-      .handover-target-name, .vote-item, .m3-chip {
-        overflow-wrap: anywhere;
-      }
-
-      .m3-modal {
-        overflow-y: auto;
-        align-items: safe center;
-      }
+      #timer-duration-select { padding-inline: 4px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .screen.active, .radar-pulse-ring {
+      * { transition: none !important; }
+      .screen.active:not(#screen-setup), .radar-pulse-ring {
         animation: none;
       }
     }
@@ -695,8 +710,7 @@
     <!-- Top Bar -->
     <header class="m3-top-bar">
       <div>
-        <h1 class="m3-title">Imposter</h1>
-        <div style="font-size:0.75rem; color: var(--md-sys-color-on-surface-variant);">Vault Protocol M3</div>
+        <h1 class="m3-title">Nepali Imposter Game</h1>
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
         <span class="m3-score-pill" id="score-counter">Civ 0 : 0 Imp</span>
@@ -709,10 +723,21 @@
 
     <!-- SCREEN 1: SETUP -->
     <section id="screen-setup" class="screen active">
+      <div class="setup-copy">
+        <p>Play with 3 or more people on one phone. Add your names and choose Nepali food, places, festivals or your own words.</p>
+        <details>
+          <summary>How to play</summary>
+          <ol>
+            <li>Pass the phone to each named player. Hold the card privately, release it, then lock it. Civilians see the word. Imposters see only the category.</li>
+            <li>Take turns giving clues without saying the word. Imposters try to blend in. Turn on Spice for an extra clue rule.</li>
+            <li>Vote together. Pick a civilian and the imposters win. Catch an imposter and they get one exact guess. If they miss, civilians win.</li>
+          </ol>
+        </details>
+      </div>
       <div class="m3-field-group">
         <label class="m3-label" for="new-player-name">Players (<span id="player-count">4</span>)</label>
         <div class="m3-input-row">
-          <input type="text" id="new-player-name" class="m3-input" placeholder="Player name (e.g. Aayush)" maxlength="14" />
+          <input type="text" id="new-player-name" class="m3-input" placeholder="Player name" maxlength="14" />
           <button class="m3-btn m3-btn-primary" style="width: auto; padding: 0 18px; border-radius: 8px;" onclick="addPlayer()">
             <span class="material-symbols-outlined">add</span> Add
           </button>
@@ -738,7 +763,7 @@
       <div class="m3-field-group">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
           <label class="m3-label" for="category-select" style="margin:0;">Word Category</label>
-          <a href="#" onclick="openCustomWordModal(); return false;" style="font-size:0.75rem; color:var(--md-sys-color-primary); text-decoration:none;">+ Custom</a>
+          <button id="custom-open" onclick="openCustomWordModal()">+ Custom</button>
         </div>
         <select id="category-select" class="m3-input">
           <option value="all">All Categories (200 Words)</option>
@@ -756,9 +781,9 @@
       </div>
 
       <div class="m3-field-group">
-        <label class="m3-label">Settings</label>
+        <label class="m3-label" for="timer-duration-select">Clue timer</label>
         <div style="display:flex; gap:8px;">
-          <select id="timer-duration-select" class="m3-input" style="flex:1;" aria-label="Timer duration">
+          <select id="timer-duration-select" class="m3-input" style="flex:1;">
             <option value="180">3 Min Timer</option>
             <option value="120">2 Min Timer</option>
             <option value="60">1 Min Timer</option>
@@ -831,8 +856,8 @@
         <div class="secret-payload" id="secret-payload">
           <!-- Civilian View -->
           <div id="civilian-payload-view" style="display:none;">
-            <span class="category-badge" id="payload-cat">Category: Food</span>
-            <div class="word-text" id="payload-word">Momo</div>
+            <span class="category-badge" id="payload-cat"></span>
+            <div class="word-text" id="payload-word"></div>
             <div class="role-indicator civilian">Civilian</div>
           </div>
 
@@ -845,7 +870,7 @@
 
             <div class="imposter-category-card">
               <div class="imposter-category-sub">Your Hint (Category)</div>
-              <div class="imposter-category-title" id="imposter-cat-title">Nepali Food</div>
+              <div class="imposter-category-title" id="imposter-cat-title"></div>
             </div>
 
             <p style="font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant); line-height: 1.35;">
@@ -930,7 +955,8 @@
 
       <div class="m3-field-group">
         <label class="m3-label" for="imposter-guess-input">Secret word guess</label>
-        <input type="text" id="imposter-guess-input" class="m3-input" placeholder="Type secret word..." />
+        <input type="text" id="imposter-guess-input" class="m3-input" placeholder="Type secret word..." autocomplete="off" aria-describedby="guess-error" />
+        <p role="alert" id="guess-error"></p>
       </div>
 
       <button class="m3-btn m3-btn-primary" onclick="submitImposterGuess()">Submit Guess</button>
@@ -947,7 +973,7 @@
 
       <div style="background: var(--md-sys-color-surface-container-high); padding: 14px; border-radius: 16px; margin-bottom: 16px;">
         <div style="font-size:0.75rem; color:var(--md-sys-color-outline); font-weight:700;">SECRET WORD</div>
-        <div style="font-size:1.8rem; font-weight:700; color:var(--md-sys-color-primary);" id="result-secret-word">Momo</div>
+        <div style="font-size:1.8rem; font-weight:700; color:var(--md-sys-color-primary);" id="result-secret-word"></div>
       </div>
 
       <div id="player-identities-list" style="margin-bottom: 16px; text-align: left;"></div>
@@ -956,23 +982,21 @@
     </section>
 
     <!-- Custom Category Modal -->
-    <div class="m3-modal" id="custom-modal" role="dialog" aria-modal="true" aria-labelledby="custom-modal-title">
-      <div class="m3-dialog">
+    <dialog class="m3-dialog" id="custom-modal" aria-labelledby="custom-modal-title">
         <h2 id="custom-modal-title" style="font-size: 1.15rem; margin-bottom: 14px;">Add Custom Pack</h2>
         <div class="m3-field-group">
           <label class="m3-label" for="custom-cat-title">Category Title</label>
           <input type="text" id="custom-cat-title" class="m3-input" placeholder="e.g. Nepali Memes" />
         </div>
         <div class="m3-field-group">
-          <label class="m3-label" for="custom-cat-words">Words (comma separated)</label>
+          <label class="m3-label" for="custom-cat-words">2 or more distinct words, comma separated</label>
           <input type="text" id="custom-cat-words" class="m3-input" placeholder="Word 1, Word 2, Word 3..." />
         </div>
         <div style="display:flex; gap:8px; margin-top:14px;">
           <button class="m3-btn m3-btn-primary" style="flex:1;" onclick="saveCustomWords()">Save</button>
           <button class="m3-btn m3-btn-outlined" style="flex:1;" onclick="closeCustomWordModal()">Cancel</button>
         </div>
-      </div>
-    </div>
+    </dialog>
 
   </main>
 
@@ -982,9 +1006,9 @@
 
   <script>
     // Font caching is optional and must never prevent the game from starting.
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('font-cache-sw.js').catch(() => {});
-    }
+    try {
+      navigator.serviceWorker?.register('font-cache-sw.js').catch(() => {});
+    } catch (_) {}
     // Keep ligature names hidden unless the local icon font has loaded.
     if (document.fonts) {
       document.fonts.load('24px "Material Symbols Outlined"').then(fonts => {
@@ -1113,7 +1137,7 @@
     ];
 
     /* Game State */
-    let wordBank = { ...DEFAULT_WORD_BANK };
+    const wordBank = Object.assign(Object.create(null), DEFAULT_WORD_BANK);
     let playerNames = ["Aayush", "Bipul", "Sita", "Rohan"];
     let imposterCount = 1;
     let roles = [];
@@ -1132,26 +1156,55 @@
     let accusedPlayer = null;
 
     let decryptTimer = null;
-    let decryptProgress = 0;
     const DECRYPT_DURATION = 1200;
+    const revealDeck = document.getElementById("decrypt-deck");
+    const lockedLabel = revealDeck.getAttribute("aria-label");
+
+    function matchKey(text) {
+      return text.trim().normalize("NFC").toLowerCase().normalize("NFC");
+    }
+
+    function readSaved(key) {
+      try { return JSON.parse(localStorage.getItem(key)); }
+      catch (_) { return null; }
+    }
+
+    function distinctEntries(values) {
+      const entries = new Map();
+      for (const value of values) {
+        if (typeof value !== "string") continue;
+        const key = matchKey(value);
+        if (key && !entries.has(key)) entries.set(key, value.trim());
+      }
+      return [...entries.values()];
+    }
+
+    function addPack(title, words) {
+      const key = matchKey(title);
+      if (!key || key === "all" || key === "prototype" || Object.getOwnPropertyNames(Object.prototype).some(name => matchKey(name) === key) ||
+          Object.keys(wordBank).some(name => matchKey(name) === key)) return false;
+      wordBank[title] = words;
+      const select = document.getElementById("category-select");
+      select.add(new Option(title, title));
+      select.options[0].textContent = "All Categories (including custom)";
+      return true;
+    }
 
     function initApp() {
       document.querySelectorAll(".material-symbols-outlined").forEach(icon => icon.setAttribute("aria-hidden", "true"));
-      try {
-        const saved = localStorage.getItem("nepali_imposter_vault_players");
-        if (saved) playerNames = JSON.parse(saved);
-        const savedCustom = localStorage.getItem("nepali_imposter_vault_custom");
-        if (savedCustom) {
-          const custom = JSON.parse(savedCustom);
-          wordBank = { ...wordBank, ...custom };
-          const select = document.getElementById("category-select");
-          for (const title of Object.keys(custom)) {
-            if (![...select.options].some(option => option.value === title)) {
-              select.add(new Option(title, title));
-            }
-          }
+      const saved = readSaved("nepali_imposter_vault_players");
+      if (Array.isArray(saved)) {
+        const names = distinctEntries(saved).filter(name => name.length <= 14);
+        if (names.length >= 3) playerNames = names;
+      }
+      const custom = readSaved("nepali_imposter_vault_custom");
+      if (custom && typeof custom === "object" && !Array.isArray(custom)) {
+        for (const [title, values] of Object.entries(custom)) {
+          if (!Array.isArray(values)) continue;
+          const words = distinctEntries(values);
+          if (words.length >= 2) addPack(title.trim(), words);
         }
-      } catch (e) {}
+      }
 
       renderPlayerChips();
       updateScoreboard();
@@ -1193,20 +1246,22 @@
     function addPlayer() {
       const input = document.getElementById("new-player-name");
       const name = input.value.trim();
-      if (!name) return;
-      if (playerNames.includes(name)) {
-        alert("Player name exists!");
+      if (!name || playerNames.some(existing => matchKey(existing) === matchKey(name))) {
+        alert(name ? "That player is already in the game." : "Enter a player name.");
+        input.focus();
         return;
       }
       playerNames.push(name);
       input.value = "";
       savePlayers();
       renderPlayerChips();
+      input.focus();
+      document.getElementById("players-chip-box").lastElementChild.scrollIntoView({block: "nearest"});
       playTone(400, 'sine', 0.08);
     }
 
-    document.getElementById("new-player-name").addEventListener("keypress", (e) => {
-      if (e.key === "Enter") addPlayer();
+    document.getElementById("new-player-name").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing && !e.repeat) addPlayer();
     });
 
     function removePlayer(idx) {
@@ -1217,21 +1272,22 @@
       playerNames.splice(idx, 1);
       savePlayers();
       renderPlayerChips();
+      document.querySelectorAll(".m3-chip-delete")[Math.min(idx, playerNames.length - 1)].focus();
     }
 
     function adjustImposters(delta) {
-      const max = Math.max(1, playerNames.length - 2);
-      imposterCount = Math.max(1, Math.min(max, imposterCount + delta));
-      document.getElementById("imposter-count-val").textContent = imposterCount;
+      imposterCount += delta;
+      validateImposters();
       playTone(300, 'triangle', 0.05);
     }
 
     function validateImposters() {
       const max = Math.max(1, playerNames.length - 2);
-      if (imposterCount > max) {
-        imposterCount = max;
-        document.getElementById("imposter-count-val").textContent = imposterCount;
-      }
+      imposterCount = Math.max(1, Math.min(max, imposterCount));
+      document.getElementById("imposter-count-val").textContent = imposterCount;
+      const [minus, plus] = document.querySelectorAll(".m3-counter-btn");
+      minus.disabled = imposterCount === 1;
+      plus.disabled = imposterCount === max;
     }
 
     function toggleSpiceMode() {
@@ -1242,8 +1298,14 @@
     }
 
     function switchScreen(id) {
+      cancelDecryption();
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-      document.getElementById(id).classList.add("active");
+      const screen = document.getElementById(id);
+      screen.classList.add("active");
+      document.querySelector(".portfolio-credit").hidden = id !== "screen-setup";
+      const target = screen.querySelector("#transit-progress, #decrypt-progress, h2, #new-player-name");
+      if (!target.matches("input")) target.tabIndex = -1;
+      target.focus();
     }
 
     /* Start Match */
@@ -1260,13 +1322,10 @@
       selectedWord = words[Math.floor(Math.random() * words.length)];
 
       roles = playerNames.map(name => ({ name, role: "civilian" }));
-      let assigned = 0;
-      while (assigned < imposterCount) {
-        const idx = Math.floor(Math.random() * roles.length);
-        if (roles[idx].role !== "imposter") {
-          roles[idx].role = "imposter";
-          assigned++;
-        }
+      const candidates = [...roles];
+      for (let i = 0; i < imposterCount; i++) {
+        const idx = Math.floor(Math.random() * candidates.length);
+        candidates.splice(idx, 1)[0].role = "imposter";
       }
 
       currentPlayerIndex = 0;
@@ -1278,7 +1337,8 @@
       const targetPlayer = roles[currentPlayerIndex];
       document.getElementById("transit-progress").textContent = `Step ${currentPlayerIndex + 1} of ${roles.length}`;
       document.getElementById("transit-target-name").textContent = targetPlayer.name;
-      document.getElementById("slider-text").textContent = `Slide or press to claim as ${targetPlayer.name}`;
+      document.getElementById("slider-text").textContent = "Slide or press to claim";
+      document.getElementById("slider-thumb").setAttribute("aria-label", `Claim device as ${targetPlayer.name}`);
 
       resetSliderWidget();
       switchScreen("screen-transit");
@@ -1328,6 +1388,8 @@
       thumb.addEventListener("touchstart", onStart, { passive: true });
       window.addEventListener("touchmove", onMove, { passive: true });
       window.addEventListener("touchend", onEnd);
+      window.addEventListener("touchcancel", onEnd);
+      window.addEventListener("blur", onEnd);
 
       thumb.addEventListener("mousedown", onStart);
       window.addEventListener("mousemove", onMove);
@@ -1369,23 +1431,23 @@
     function setupDecryptHoldListeners() {
       const deck = document.getElementById("decrypt-deck");
 
-      const onStart = (e) => {
-        e.preventDefault();
+      deck.addEventListener("contextmenu", e => e.preventDefault());
+      deck.addEventListener("pointerdown", e => {
+        if (!e.isPrimary || e.button !== 0) return;
+        deck.focus({preventScroll: true});
         beginDecryption();
-      };
-
-      const onEnd = (e) => {
-        e.preventDefault();
-        cancelDecryption();
-      };
-
-      deck.addEventListener("touchstart", onStart, { passive: false });
-      deck.addEventListener("touchend", onEnd);
-      deck.addEventListener("touchcancel", onEnd);
-
-      deck.addEventListener("mousedown", onStart);
-      deck.addEventListener("mouseup", onEnd);
-      deck.addEventListener("mouseleave", onEnd);
+      });
+      deck.addEventListener("pointermove", e => {
+        if (decryptTimer === null) return;
+        const rect = deck.getBoundingClientRect();
+        if (e.clientX < rect.left || e.clientX > rect.right ||
+            e.clientY < rect.top || e.clientY > rect.bottom) cancelDecryption();
+      });
+      for (const event of ["pointerleave", "pointercancel", "lostpointercapture"]) {
+        deck.addEventListener(event, cancelDecryption);
+      }
+      window.addEventListener("pointerup", cancelDecryption, true);
+      window.addEventListener("pagehide", cancelDecryption);
       deck.addEventListener("keydown", (e) => {
         if ((e.key === " " || e.key === "Enter") && !e.repeat) {
           e.preventDefault();
@@ -1393,7 +1455,7 @@
         }
       });
       deck.addEventListener("keyup", (e) => {
-        if (e.key === " " || e.key === "Enter") {
+        if (e.key === " " || e.key === "Enter" || e.key === "Escape") {
           e.preventDefault();
           cancelDecryption();
         }
@@ -1406,17 +1468,16 @@
     }
 
     function beginDecryption() {
+      if (decryptTimer !== null || document.hidden || !revealDeck.closest(".active")) return;
       const player = roles[currentPlayerIndex];
       const isImp = player.role === "imposter";
       const deck = document.getElementById("decrypt-deck");
       const circle = document.getElementById("scanner-progress");
 
-      let startTime = Date.now();
-      decryptProgress = 0;
+      const startTime = Date.now();
 
       playTone(280, 'sine', 0.08);
 
-      clearInterval(decryptTimer);
       decryptTimer = setInterval(() => {
         let elapsed = Date.now() - startTime;
         let pct = Math.min(1, elapsed / DECRYPT_DURATION);
@@ -1440,19 +1501,18 @@
             document.getElementById("imposter-payload-view").style.display = "block";
             document.getElementById("imposter-cat-title").textContent = selectedCategory;
 
-            playTone(190, 'sawtooth', 0.25);
-            haptic(80);
+            deck.setAttribute("aria-label", `Imposter. Category: ${selectedCategory}.`);
           } else {
             document.getElementById("imposter-payload-view").style.display = "none";
             document.getElementById("civilian-payload-view").style.display = "block";
             document.getElementById("payload-cat").textContent = `Category: ${selectedCategory}`;
             document.getElementById("payload-word").textContent = selectedWord;
 
-            playTone(520, 'sine', 0.12);
-            playTone(650, 'sine', 0.15, 0.08);
-            haptic(40);
+            deck.setAttribute("aria-label", `Civilian. Secret word: ${selectedWord}. Category: ${selectedCategory}.`);
           }
-
+          // Identical feedback so other players can't hear which role was drawn.
+          playTone(520, 'sine', 0.12);
+          haptic(40);
           document.getElementById("btn-burn-turn").style.display = "inline-flex";
           document.getElementById("decrypt-hint").textContent = "Memorized. You must Burn Identity to pass.";
         }
@@ -1460,12 +1520,20 @@
     }
 
     function cancelDecryption() {
+      if (decryptTimer === null) return;
       clearInterval(decryptTimer);
+      decryptTimer = null;
       const circle = document.getElementById("scanner-progress");
       circle.style.strokeDashoffset = "251.2";
 
       const deck = document.getElementById("decrypt-deck");
       if (deck.classList.contains("unlocked")) {
+        deck.setAttribute("aria-label", lockedLabel);
+        for (const id of ["payload-cat", "payload-word", "imposter-cat-title"]) {
+          document.getElementById(id).textContent = "";
+        }
+        document.getElementById("civilian-payload-view").style.display = "none";
+        document.getElementById("imposter-payload-view").style.display = "none";
         deck.className = "m3-decrypt-deck";
         document.getElementById("scanner-view").style.display = "block";
         document.getElementById("secret-payload").style.display = "none";
@@ -1514,17 +1582,10 @@
         modBox.style.display = "none";
       }
 
-      const duration = parseInt(document.getElementById("timer-duration-select").value);
-      const timerBox = document.getElementById("timer-box");
-      if (duration === 0) {
-        timerBox.style.display = "none";
-      } else {
-        timerBox.style.display = "block";
-        timerDuration = duration;
-        timerRemaining = duration;
-        updateTimerDisplay();
-        startTimerInterval();
-      }
+      timerDuration = Number(document.getElementById("timer-duration-select").value);
+      document.getElementById("timer-box").hidden = !timerDuration;
+      resetTimer();
+      if (timerDuration) startTimerInterval();
 
       switchScreen("screen-play");
     }
@@ -1535,48 +1596,58 @@
       document.getElementById("timer-display").textContent = `${m}:${s}`;
     }
 
-    function startTimerInterval() {
+    let deadline = 0;
+    let remainingMs = 0;
+
+    function stopTimer(label) {
       clearInterval(timerInterval);
-      timerInterval = setInterval(() => {
-        if (timerRemaining > 0) {
-          timerRemaining--;
-          updateTimerDisplay();
-          if (timerRemaining <= 5 && timerRemaining > 0) {
-            playTone(600, 'sine', 0.05);
-          } else if (timerRemaining === 0) {
-            playTone(220, 'sawtooth', 0.4);
-            haptic(100);
-          }
-        } else {
-          clearInterval(timerInterval);
-          timerInterval = null;
-        }
-      }, 1000);
+      timerInterval = null;
+      const button = document.getElementById("btn-timer-toggle");
+      button.disabled = !remainingMs;
+      button.innerHTML = `<span class="material-symbols-outlined" aria-hidden="true">play_arrow</span> ${label}`;
+    }
+
+    function tickTimer() {
+      remainingMs = Math.max(0, deadline - Date.now());
+      const seconds = Math.ceil(remainingMs / 1000);
+      if (seconds === timerRemaining) return;
+      timerRemaining = seconds;
+      updateTimerDisplay();
+      if (!seconds) {
+        stopTimer("Time’s up");
+        playTone(220, 'sawtooth', 0.4);
+        haptic(100);
+      } else if (seconds <= 5) playTone(600, 'sine', 0.05);
+    }
+
+    function startTimerInterval() {
+      if (!remainingMs || timerInterval !== null) return;
+      deadline = Date.now() + remainingMs;
+      timerInterval = setInterval(tickTimer, 100);
       document.getElementById("btn-timer-toggle").innerHTML = `<span class="material-symbols-outlined" aria-hidden="true">pause</span> Pause`;
     }
 
+    function pauseTimer() {
+      if (timerInterval === null) return;
+      tickTimer();
+      if (remainingMs) stopTimer("Resume");
+    }
+
     function toggleTimer() {
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-        document.getElementById("btn-timer-toggle").innerHTML = `<span class="material-symbols-outlined" aria-hidden="true">play_arrow</span> Resume`;
-      } else {
-        startTimerInterval();
-      }
+      if (timerInterval !== null) pauseTimer();
+      else startTimerInterval();
     }
 
     function resetTimer() {
-      clearInterval(timerInterval);
-      timerInterval = null;
+      remainingMs = timerDuration * 1000;
+      stopTimer("Start");
       timerRemaining = timerDuration;
       updateTimerDisplay();
-      document.getElementById("btn-timer-toggle").innerHTML = `<span class="material-symbols-outlined" aria-hidden="true">play_arrow</span> Start`;
     }
 
     /* Voting & Guess */
     function goToVoting() {
-      clearInterval(timerInterval);
-      timerInterval = null;
+      pauseTimer();
       const grid = document.getElementById("vote-grid");
       grid.innerHTML = "";
 
@@ -1606,20 +1677,27 @@
       }
     }
 
-    function submitImposterGuess() {
-      const input = document.getElementById("imposter-guess-input").value.trim().toLowerCase();
-      const target = selectedWord.toLowerCase();
+    const guessInput = document.getElementById("imposter-guess-input");
+    const guessError = document.getElementById("guess-error");
+    guessInput.addEventListener("input", () => { guessError.textContent = ""; });
+    guessInput.addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.isComposing && !e.repeat) submitImposterGuess();
+    });
 
-      if (input && (target.includes(input) || input.includes(target))) {
-        finalizeResults(true, false);
-      } else {
-        finalizeResults(false, false);
+    function submitImposterGuess() {
+      const guess = matchKey(guessInput.value);
+      if (!guess) {
+        guessError.textContent = "Enter a guess or choose I Give Up.";
+        guessInput.focus();
+        return;
       }
+      finalizeResults(guess === matchKey(selectedWord), false);
     }
 
     /* Results */
     function finalizeResults(imposterStoleWin, civilianEliminatedMistake) {
-      clearInterval(timerInterval);
+      guessInput.value = "";
+      guessError.textContent = "";
       document.getElementById("result-secret-word").textContent = selectedWord;
 
       const icon = document.getElementById("results-verdict-icon");
@@ -1671,30 +1749,25 @@
     }
 
     function returnToSetup() {
+      roles = [];
+      accusedPlayer = null;
+      selectedWord = selectedCategory = "";
+      for (const id of ["result-secret-word", "player-identities-list", "results-subtext",
+                        "guess-imposter-name", "guess-cat-badge", "discussion-cat-badge", "vote-grid"]) {
+        document.getElementById(id).replaceChildren();
+      }
       switchScreen("screen-setup");
     }
 
     /* Custom Category */
     function openCustomWordModal() {
-      document.getElementById("custom-modal").classList.add("active");
+      document.getElementById("custom-modal").showModal();
       document.getElementById("custom-cat-title").focus();
     }
 
     function closeCustomWordModal() {
-      document.getElementById("custom-modal").classList.remove("active");
-      document.querySelector('[onclick^="openCustomWordModal"]').focus();
+      document.getElementById("custom-modal").close();
     }
-    document.addEventListener("keydown", (event) => {
-      const modal = document.getElementById("custom-modal");
-      if (!modal.classList.contains("active")) return;
-      if (event.key === "Escape") closeCustomWordModal();
-      if (event.key === "Tab") {
-        const controls = [...modal.querySelectorAll("input, button")];
-        const first = controls[0], last = controls[controls.length - 1];
-        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-      }
-    });
 
     function saveCustomWords() {
       const title = document.getElementById("custom-cat-title").value.trim();
@@ -1705,23 +1778,22 @@
         return;
       }
 
-      const words = raw.split(",").map(w => w.trim()).filter(w => w.length > 0);
+      const words = distinctEntries(raw.split(","));
       if (words.length < 2) {
-        alert("Enter at least 2 words!");
+        alert("Enter at least 2 distinct words!");
         return;
       }
 
-      wordBank[title] = words;
+      if (!addPack(title, words)) {
+        alert("That category name is reserved or already in use.");
+        return;
+      }
       try {
-        const saved = JSON.parse(localStorage.getItem("nepali_imposter_vault_custom") || "{}");
-        saved[title] = words;
+        const saved = Object.fromEntries(Object.entries(wordBank).filter(([key]) => !Object.hasOwn(DEFAULT_WORD_BANK, key)));
         localStorage.setItem("nepali_imposter_vault_custom", JSON.stringify(saved));
       } catch (e) {}
 
       const select = document.getElementById("category-select");
-      if (![...select.options].some(option => option.value === title)) {
-        select.add(new Option(title, title));
-      }
       select.value = title;
 
       closeCustomWordModal();
